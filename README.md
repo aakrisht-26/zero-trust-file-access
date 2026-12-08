@@ -88,6 +88,23 @@ A wrong password ends with `Login failed. Exiting.` and a file that doesn't exis
 
 `client/` also has two test clients. `TestAuthClient` logs in as alice and prints the token. `TestFileClient` sends whatever token is pasted into its source. The one in there expired long ago, so right now all it gets back is `Access denied: Invalid or expired token`. Paste in a fresh token and recompile to see it go through.
 
+## Tests
+
+`tests/SecurityTest.java` checks the security properties without a test framework: login with right and wrong passwords, a fresh token, a token whose role was edited, an expired token, malformed tokens, and file names that try to leave `files/` (`../keys/private.key`, a nested `../`, an absolute path). From the root of the repo:
+
+```
+javac -d out authserver/*.java client/*.java fileserver/*.java shared/*.java tests/*.java
+java -cp out tests.SecurityTest
+```
+
+GitHub Actions runs the same two commands on every push and pull request.
+
+## Security notes
+
+- **Paths are confined to `files/`.** The file server resolves the requested name inside `files/` and refuses any name that would leave it, so a valid token cannot be used to read `keys/private.key` and forge tokens.
+- **Password checks** compare the PBKDF2 hashes in constant time.
+- **Known limits of this demo:** the role in a token is signed but not used to decide access (every valid token can read every file in `files/`); the nonce makes each token unique but the file server does not track it, so a token can be replayed until it expires; and the sockets carry plain text, so tokens and passwords are readable on the network. A real deployment would add per-file permissions, a replay cache and TLS.
+
 ## Layout
 
 ```
@@ -95,6 +112,7 @@ authserver/   AuthServer, TokenUtil (builds and verifies tokens), UserStore
 fileserver/   FileServer
 client/       Client and the two test clients
 shared/       CryptoUtils (PBKDF2, RSA signing, nonces) and KeyManager
+tests/        SecurityTest, run by CI
 files/        what the file server serves
 keys/         generated key pair, not committed
 ```
