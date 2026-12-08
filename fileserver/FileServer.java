@@ -32,6 +32,19 @@ public class FileServer {
         }
     }
 
+    /**
+     * The requested file as a path inside FILE_DIR, or null if the name would leave it.
+     * Without this check a name like "../keys/private.key" would serve the signing key.
+     */
+    public static Path resolveInside(String filename) {
+        if (filename == null || filename.isEmpty()) {
+            return null;
+        }
+        Path base = Paths.get(FILE_DIR).toAbsolutePath().normalize();
+        Path target = base.resolve(filename).normalize();
+        return target.startsWith(base) && !target.equals(base) ? target : null;
+    }
+
     private static void handleClient(Socket socket) {
 
         try (
@@ -58,9 +71,9 @@ public class FileServer {
                 return;
             }
 
-            Path filePath = Paths.get(FILE_DIR + filename);
+            Path filePath = resolveInside(filename);
 
-            if (!Files.exists(filePath)) {
+            if (filePath == null || !Files.isRegularFile(filePath)) {
                 out.println("DENIED");
                 out.println("File not found");
                 return;
