@@ -1,6 +1,8 @@
 package authserver;
 
 import shared.CryptoUtils;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -42,7 +44,10 @@ public class UserStore {
         String attemptedHash =
                 CryptoUtils.hashPassword(password.toCharArray(), user.salt);
 
-        return attemptedHash.equals(user.passwordHash);
+        // Constant-time comparison, so response timing does not reveal how much of the hash matched.
+        return MessageDigest.isEqual(
+                attemptedHash.getBytes(StandardCharsets.UTF_8),
+                user.passwordHash.getBytes(StandardCharsets.UTF_8));
     }
 
     // Get role of authenticated user
