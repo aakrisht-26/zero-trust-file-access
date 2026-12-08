@@ -3,3 +3,6 @@
 
 # RSA key pair, generated on first run
 keys/*.key
+
+# compiled classes
+out/

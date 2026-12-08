@@ -93,11 +93,12 @@ A wrong password ends with `Login failed. Exiting.` and a file that doesn't exis
 `tests/SecurityTest.java` checks the security properties without a test framework: login with right and wrong passwords, a fresh token, a token whose role was edited, an expired token, malformed tokens, and file names that try to leave `files/` (`../keys/private.key`, a nested `../`, an absolute path). From the root of the repo:
 
 ```
+mkdir out
 javac -d out authserver/*.java client/*.java fileserver/*.java shared/*.java tests/*.java
 java -cp out tests.SecurityTest
 ```
 
-GitHub Actions runs the same two commands on every push and pull request.
+The `out` folder has to exist first, because JDK 8's `javac` does not create it. GitHub Actions runs the same commands on every push and pull request.
 
 ## Security notes
 

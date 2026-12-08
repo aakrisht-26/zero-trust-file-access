@@ -22,7 +22,10 @@ jobs:
           java-version: "8"
 
       - name: Compile
-        run: javac -d out authserver/*.java client/*.java fileserver/*.java shared/*.java tests/*.java
+        # JDK 8's javac does not create the -d folder itself.
+        run: |
+          mkdir -p out
+          javac -d out authserver/*.java client/*.java fileserver/*.java shared/*.java tests/*.java
 
       - name: Run the security tests
         run: java -cp out tests.SecurityTest
